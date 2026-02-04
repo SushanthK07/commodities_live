@@ -1,0 +1,81 @@
+<script lang="ts">
+	import type { FetchStatus } from '$lib/types';
+	import { formatRelativeTime, formatTimestamp } from '$lib/utils/conversions';
+
+	interface Props {
+		status: FetchStatus;
+		lastFetchedAt: number | null;
+		nextRefreshAt: number | null;
+		fxRate: number | null;
+	}
+
+	let { status, lastFetchedAt, nextRefreshAt, fxRate }: Props = $props();
+
+	let now = $state(Date.now());
+
+	$effect(() => {
+		const interval = setInterval(() => {
+			now = Date.now();
+		}, 30000);
+		return () => clearInterval(interval);
+	});
+
+	const nextRefreshIn = $derived(() => {
+		if (!nextRefreshAt) return null;
+		const diff = nextRefreshAt - now;
+		if (diff <= 0) return 'soon';
+		const minutes = Math.ceil(diff / 60000);
+		return `${minutes}m`;
+	});
+</script>
+
+<div class="flex flex-wrap items-center justify-between gap-3 text-xs text-text-muted sm:text-sm">
+	<div class="flex items-center gap-4">
+		{#if status === 'loading'}
+			<span class="flex items-center gap-2">
+				<span class="h-2 w-2 animate-pulse rounded-full bg-accent"></span>
+				Fetching latest prices...
+			</span>
+		{:else if status === 'success'}
+			<span class="flex items-center gap-2">
+				<span class="h-2 w-2 rounded-full bg-up"></span>
+				Live
+			</span>
+		{:else if status === 'stale'}
+			<span class="flex items-center gap-2">
+				<span class="h-2 w-2 rounded-full bg-gold-muted"></span>
+				Cached
+			</span>
+		{:else if status === 'rate-limited'}
+			<span class="flex items-center gap-2">
+				<span class="h-2 w-2 rounded-full bg-down-muted"></span>
+				Rate limited
+			</span>
+		{:else if status === 'error'}
+			<span class="flex items-center gap-2">
+				<span class="h-2 w-2 rounded-full bg-down"></span>
+				Offline
+			</span>
+		{/if}
+
+		{#if lastFetchedAt}
+			<span class="hidden sm:inline">
+				Updated {formatRelativeTime(lastFetchedAt)}
+			</span>
+		{/if}
+	</div>
+
+	<div class="flex items-center gap-4">
+		{#if fxRate}
+			<span class="hidden sm:inline">
+				1 USD = ₹{fxRate.toFixed(2)}
+			</span>
+		{/if}
+
+		{#if nextRefreshIn() && status !== 'loading'}
+			<span>
+				Next refresh in {nextRefreshIn()}
+			</span>
+		{/if}
+	</div>
+</div>
