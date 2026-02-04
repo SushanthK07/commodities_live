@@ -7,8 +7,14 @@
 		RefetchButton,
 		StatusBar,
 		ErrorState,
-		DateTimeDisplay
+		DateTimeDisplay,
+		ShareButton,
+		Toast
 	} from '$lib/components';
+
+	let showToast = $state(false);
+	let toastMessage = $state('');
+	let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
 	onMount(() => {
 		priceStore.init();
@@ -16,10 +22,24 @@
 
 	onDestroy(() => {
 		priceStore.cleanup();
+		if (toastTimer) clearTimeout(toastTimer);
 	});
 
 	function handleRefresh() {
 		priceStore.fetchPrices(true);
+	}
+
+	function showToastMessage(message: string) {
+		if (toastTimer) clearTimeout(toastTimer);
+		toastMessage = message;
+		showToast = true;
+		toastTimer = setTimeout(() => {
+			showToast = false;
+		}, 3000);
+	}
+
+	function handleShared() {
+		showToastMessage('Prices shared successfully');
 	}
 
 	const isLoading = $derived(
@@ -94,3 +114,10 @@
 <footer class="border-t border-border-subtle py-6 text-center text-xs text-text-muted">
 	<p>Prices sourced from public APIs. Data may be delayed.</p>
 </footer>
+
+<ShareButton
+	prices={priceStore.prices}
+	disabled={isLoading || showError}
+	onShared={handleShared}
+/>
+<Toast show={showToast} message={toastMessage} />

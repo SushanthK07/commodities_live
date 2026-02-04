@@ -29,12 +29,13 @@
 	});
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3 text-xs text-text-muted sm:text-sm">
-	<div class="flex items-center gap-4">
+<div class="flex flex-col gap-2 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+	<div class="flex items-center gap-3 sm:gap-4">
 		{#if status === 'loading'}
 			<span class="flex items-center gap-2">
 				<span class="h-2 w-2 animate-pulse rounded-full bg-accent"></span>
-				Fetching latest prices...
+				<span class="hidden sm:inline">Fetching latest prices...</span>
+				<span class="sm:hidden">Fetching...</span>
 			</span>
 		{:else if status === 'success'}
 			<span class="flex items-center gap-2">
@@ -58,23 +59,23 @@
 			</span>
 		{/if}
 
+		{#if fxRate}
+			<span class="font-medium text-text-secondary">
+				1 USD = ₹{fxRate.toFixed(2)}
+			</span>
+		{/if}
+	</div>
+
+	<div class="flex items-center gap-3 sm:gap-4">
 		{#if lastFetchedAt}
 			<span class="hidden sm:inline">
 				Updated {formatRelativeTime(lastFetchedAt)}
 			</span>
 		{/if}
-	</div>
-
-	<div class="flex items-center gap-4">
-		{#if fxRate}
-			<span class="hidden sm:inline">
-				1 USD = ₹{fxRate.toFixed(2)}
-			</span>
-		{/if}
 
 		{#if nextRefreshIn() && status !== 'loading'}
 			<span>
-				Next refresh in {nextRefreshIn()}
+				Refresh in {nextRefreshIn()}
 			</span>
 		{/if}
 	</div>
